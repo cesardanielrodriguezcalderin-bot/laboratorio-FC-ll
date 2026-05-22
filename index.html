@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Virtual de Laboratorio: Modulación Analógica</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #004b93;
+            --secondary-color: #f4f7f6;
+            --text-color: #333;
+            --border-color: #ccc;
+            --hover-color: #003366;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #e9ecef;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        /* HEADER TITULO */
+        .header-title {
+            text-align: center;
+            padding: 20px;
+            background-color: #fff;
+        }
+        .header-title h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+        }
+        .header-title h3 {
+            color: #555;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        /* NAVEGACIÓN DE PESTAÑAS */
+        .tab-menu {
+            display: flex;
+            background-color: #fff;
+            border-bottom: 2px solid var(--primary-color);
+            padding: 0 20px;
+        }
+        .tab-button {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            transition: 0.3s;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+        }
+        .tab-button:hover {
+            background-color: #f0f0f0;
+            color: var(--primary-color);
+        }
+        .tab-button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* CONTENIDO DE PESTAÑAS */
+        .tab-content {
+            display: none;
+            padding: 30px 40px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 { color: var(--primary-color); }
+        h2 { border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-top: 0; }
+        
+        .intro-box {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+        .note-box {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 5px solid #ffc107;
+            margin: 20px 0;
+        }
+
+        /* TABLAS */
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        table, th, td { border: 1px solid var(--border-color); }
+        th { background-color: var(--primary-color); color: #fff; padding: 12px; text-align: center; }
+        td { padding: 10px; text-align: center; }
+        
+        /* FORMULARIOS Y CALCULADORA */
+        input[type="text"], input[type="number"] {
+            width: 90%; padding: 8px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 4px; text-align: center;
+        }
+        textarea {
+            width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 4px; resize: vertical; min-height: 90px; font-family: inherit; margin-bottom: 15px;
+        }
+        .calculator {
+            background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; margin: 20px 0;
+        }
+        .calculator label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .calculator input { width: 100%; margin-bottom: 15px; text-align: left; }
+        .calc-btn {
+            background-color: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold;
+        }
+        .calc-btn:hover { background-color: var(--hover-color); }
+
+        pre { background-color: #f8f9fa; padding: 15px; border: 1px solid var(--border-color); border-radius: 4px; overflow-x: auto; font-size: 14px;}
+        .print-btn { display: block; width: 100%; padding: 15px; background-color: #28a745; color: white; border: none; border-radius: 5px; font-size: 1.2em; cursor: pointer; margin-top: 40px; font-weight: bold; }
+        .print-btn:hover { background-color: #218838; }
+
+        .equation { text-align: center; font-size: 1.2em; margin: 15px 0; font-family: "Times New Roman", Times, serif; font-style: italic; color: var(--primary-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header-title">
+        <h1>PORTAL VIRTUAL DE LABORATORIO: MODULACIÓN ANALÓGICA</h1>
+        <h3>Anexo Metodológico | Asignatura: Fundamentos de las Comunicaciones II</h3>
+    </div>
+
+    <div class="tab-menu">
+        <button class="tab-button active" onclick="openTab(event, 'Intro')">Introducción</button>
+        <button class="tab-button" onclick="openTab(event, 'Practica1')">Práctica 1 (AM)</button>
+        <button class="tab-button" onclick="openTab(event, 'Practica2')">Práctica 2 (FM)</button>
+        <button class="tab-button" onclick="openTab(event, 'Practica3')">Práctica 3 (PM)</button>
+    </div>
+
+    <div id="Intro" class="tab-content active">
+        <h2>Presentación General</h2>
+        <div class="intro-box">
+            <p>El siguiente entorno agrupa las guías de laboratorio diseñadas para el Módulo de Enseñanza Práctica. Cada práctica está estructurada conceptual y procedimentalmente para guiarte en la asimilación de los fenómenos de modulación utilizando herramientas de simulación y prototipado virtual avanzados (Proteus, Simulink y MATLAB).</p>
+            <p><i>Por favor, selecciona una práctica en el menú superior para comenzar.</i></p>
+        </div>
+    </div>
+
+    <div id="Practica1" class="tab-content">
+        <h2>Práctica 1: Modulación de Amplitud (AM)</h2>
+
+        <h3>1. Objetivos</h3>
+        <ul>
+            <li><strong>General:</strong> Validar el comportamiento de un sistema de modulación de amplitud (AM) comercial mediante herramientas de prototipado virtual para comprender la variación de la envolvente de RF.</li>
+            <li><strong>Específicos:</strong>
+                <ul>
+                    <li>Configurar los parámetros de amplitud y frecuencia de las señales portadora y moduladora en un entorno virtual.</li>
+                    <li>Calcular experimentalmente el índice de modulación (<i>m</i>) utilizando las mediciones de voltajes máximos y mínimos en el osciloscopio virtual.</li>
+                    <li>Analizar el impacto del fenómeno de sobremodulación (<i>m</i> > 1) en la distorsión de la señal recibida.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>2. Recursos y Herramientas</h3>
+        <ul>
+            <li>Computadora con software de simulación Proteus 8.x instalado.</li>
+            <li>Componentes virtuales: Fuentes de señal senoidal (VINE), Osciloscopio Virtual de 4 canales, Analizador de Espectro elemental, Resistencias, Transistores bipolares o Amplificadores Operacionales según el circuito seleccionado.</li>
+        </ul>
+
+        <h3>3. Introducción Teórica</h3>
+        <p>La modulación de amplitud consiste en variar la amplitud de una señal portadora de alta frecuencia en función de la amplitud instantánea de una señal moduladora (información).</p>
+        <p>La expresión matemática general de una señal AM de banda lateral doble con portadora (AM-DSBFC) es:</p>
+        <div class="equation">u(t) = [A<sub>c</sub> + x(t)] cos(2&pi; f<sub>c</sub> t)</div>
+        
+        <p>Donde <i>A<sub>c</sub></i> es la amplitud de la portadora y <i>f<sub>c</sub></i> su frecuencia. Si la señal moduladora es un tono puro <i>x(t) = A<sub>m</sub> cos(2&pi; f<sub>m</sub> t)</i>, el índice de modulación se define como:</p>
+        <div class="equation">m = A<sub>m</sub> / A<sub>c</sub></div>
+
+        <h3>4. Procedimiento Experimental</h3>
+        <ol>
+            <li>Abra Proteus 8 y cree un nuevo proyecto titulado <code>Simulacion_AM_Apellido</code>.</li>
+            <li>Arme el circuito modulador suministrado en el manual del módulo (o configure el bloque multiplicador analógico virtual).</li>
+            <li>Conecte el Canal A del osciloscopio virtual a la fuente de la señal moduladora (<i>f<sub>m</sub></i> = 1 kHz, <i>V<sub>m</sub></i> = 2 V<sub>p</sub>).</li>
+            <li>Conecte el Canal B del osciloscopio virtual a la salida del circuito modulador AM (<i>f<sub>c</sub></i> = 100 kHz, <i>V<sub>c</sub></i> = 5 V<sub>p</sub>).</li>
+            <li>Inicie la simulación interactiva. Ajuste la escala de tiempo del osciloscopio para visualizar claramente la envolvente de la señal modulada.</li>
+            <li>Utilice los cursores del osciloscopio para medir el voltaje máximo (<i>V<sub>max</sub></i>) y el voltaje mínimo (<i>V<sub>min</sub></i>) de la envolvente de la señal modulada de salida.</li>
+            <li>Modifique la amplitud de la señal moduladora a 5 V<sub>p</sub> y luego a 7 V<sub>p</sub>. Registre los cambios observados en la señal y la aparición de cortes en los cruces por cero (sobremodulación).</li>
+        </ol>
+
+        <div class="note-box">
+            <p>💡 <strong>Nota:</strong> Asegúrese de ajustar el paso de tiempo del simulador (<em>Time Step</em>) en las opciones de Proteus si observa discontinuidades o líneas quebradas en la señal de alta frecuencia de 100 kHz.</p>
+        </div>
+
+        <h3>5. Reporte de Datos y Resultados</h3>
+        <p>Fórmula experimental: <span class="equation" style="font-size: 1em;">m = (V<sub>max</sub> - V<sub>min</sub>) / (V<sub>max</sub> + V<sub>min</sub>)</span></p>
+
+        <div class="calculator">
+            <h4 style="margin-top:0; color:var(--primary-color);">Calculadora de Índice de Modulación</h4>
+            <label>V<sub>max</sub> medido en el osciloscopio (V):</label>
+            <input type="number" id="calc_vmax" placeholder="Ej: 5">
+            <label>V<sub>min</sub> medido en el osciloscopio (V):</label>
+            <input type="number" id="calc_vmin" placeholder="Ej: 2">
+            <button class="calc-btn" onclick="calcularIndiceM()">Calcular Índice m</button>
+            <p id="resultado_m" style="text-align: center; font-size: 1.2em; font-weight: bold; color: var(--primary-color); margin-top: 15px; min-height: 25px;"></p>
+        </div>
+
+        <p>Llena los valores obtenidos de tus simulaciones en Proteus:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ensayo</th>
+                    <th>Voltaje Moduladora</th>
+                    <th>Voltaje Portadora</th>
+                    <th>V<sub>max</sub> Medido</th>
+                    <th>V<sub>min</sub> Medido</th>
+                    <th>Índice m Calculado</th>
+                    <th>Estado de Modulación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1</strong></td>
+                    <td>2 V</td>
+                    <td>5 V</td>
+                    <td><input type="text" placeholder="Vmax"></td>
+                    <td><input type="text" placeholder="Vmin"></td>
+                    <td><input type="text" placeholder="m"></td>
+                    <td><input type="text" placeholder="Normal"></td>
+                </tr>
+                <tr>
+                    <td><strong>2</strong></td>
+                    <td>5 V</td>
+                    <td>5 V</td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                </tr>
+                <tr>
+                    <td><strong>3</strong></td>
+                    <td>7 V</td>
+                    <td>5 V</td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                    <td><input type="text"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6. Cuestionario de Evaluación</h3>
+        <p><strong>¿Qué ocurre físicamente con la fase y la forma de la señal recuperada cuando el índice de modulación supera la unidad (<i>m</i> > 1)? Explique basándose en los resultados del Caso 3.</strong></p>
+        <textarea placeholder="Escribe aquí tu justificación detallada..."></textarea>
+
+        <p><strong>Si se deseara transmitir esta señal optimizando la potencia, ¿qué ventajas ofrecería migrar el diseño hacia Modulación AM de Banda Lateral Única (SSB) en comparación con la portadora completa simulada?</strong></p>
+        <textarea placeholder="Escribe aquí tu respuesta sobre eficiencia energética..."></textarea>
+    </div>
+
+    <div id="Practica2" class="tab-content">
+        <h2>Práctica 2: Modulación de Frecuencia (FM) en Simulink</h2>
+
+        <h3>1. Objetivos</h3>
+        <ul>
+            <li><strong>General:</strong> Implementar un sistema básico de modulación en frecuencia (FM) en Simulink y analizar la distribución de potencia en sus bandas laterales utilizando la herramienta <em>Spectrum Analyzer</em>.</li>
+            <li><strong>Específicos:</strong>
+                <ul>
+                    <li>Construir un diagrama de bloques funcional para modulación FM utilizando fuentes continuas y bloques matemáticos o de comunicaciones.</li>
+                    <li>Aplicar la regla del x10 para configurar la frecuencia de muestreo de la simulación evitando errores de alias de datos.</li>
+                    <li>Verificar la validez de la Regla de Carson para estimar el ancho de banda de transmisión de la señal FM.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3. Introducción Teórica</h3>
+        <p>A diferencia de la modulación de amplitud, la modulación angular mantiene constante la potencia total de la señal, variando la frecuencia instantánea de la portadora en proporción directa al mensaje. El ancho de banda requerido para transmitir una señal FM se aproxima mediante la Regla de Carson:</p>
+        <div class="equation">B<sub>T</sub> = 2(&Delta;f + f<sub>m</sub>)</div>
+        <p>Donde <i>&Delta;f = k<sub>f</sub> A<sub>m</sub></i> es la desviación máxima de frecuencia y <i>f<sub>m</sub></i> es la frecuencia máxima del mensaje.</p>
+
+        <h3>4. Procedimiento Experimental</h3>
+        <ol>
+            <li>Inicie MATLAB y abra el entorno gráfico de Simulink creando un modelo en blanco.</li>
+            <li>Incorpore un bloque <em>Sine Wave</em> para representar el mensaje. Configure sus parámetros: Amplitud = 1 V, Frecuencia = 100 Hz.</li>
+            <li>Arme el circuito modulador suministrado en el manual del módulo. Defina la frecuencia de la portadora interna en <i>f<sub>c</sub></i> = 2000 Hz y la desviación de frecuencia en <i>k<sub>f</sub></i> = 50 Hz/V.</li>
+            <li><strong>Configuración Crítica de Simulación (Regla del x10):</strong> Ingrese a los ajustes de configuración (<code>Ctrl+E</code>). Seleccione un solucionador de paso fijo (<em>Fixed-step Solver</em>) y establezca el tamaño del paso en <i>T<sub>s</sub></i> = 1/20000 s. Esto garantiza una frecuencia de muestreo <i>f<sub>s</sub></i> = 20 kHz, cumpliendo con la regla de que <i>f<sub>s</sub> &ge; 10f<sub>c</sub></i>.</li>
+            <li>Conecte la salida del modulador simultáneamente a un bloque <em>Scope</em> y a un bloque <em>Spectrum Analyzer</em>.</li>
+            <li>Ejecute la simulación durante 0.2 segundos.</li>
+            <li>Abra el Analizador de Espectro y mida el ancho de banda ocupado.</li>
+            <li>Varíe la desviación de frecuencia a 200 Hz/V y reejecute la simulación.</li>
+        </ol>
+
+        <h3>5. Reporte de Datos y Resultados</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ensayo</th>
+                    <th>Frecuencia Mensaje (Hz)</th>
+                    <th>Desviación (Hz/V)</th>
+                    <th>Ancho Banda Teórico</th>
+                    <th>Ancho Banda Medido</th>
+                    <th>Bandas Laterales Visibles</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1</strong></td>
+                    <td>100 Hz</td>
+                    <td>50 Hz/V</td>
+                    <td><input type="text" placeholder="BT Calculado"></td>
+                    <td><input type="text" placeholder="Medido"></td>
+                    <td><input type="text" placeholder="Conteo"></td>
+                </tr>
+                <tr>
+                    <td><strong>2</strong></td>
+                    <td>100 Hz</td>
+                    <td>200 Hz/V</td>
+                    <td><input type="text" placeholder="BT Calculado"></td>
+                    <td><input type="text" placeholder="Medido"></td>
+                    <td><input type="text" placeholder="Conteo"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6. Cuestionario de Evaluación</h3>
+        <p><strong>¿Por qué se produce una disminución de la amplitud de la componente central (portadora a 2 kHz) cuando incrementamos la desviación de frecuencia?</strong></p>
+        <textarea placeholder="Escribe aquí tu respuesta analítica..."></textarea>
+
+        <p><strong>¿Qué problemas visuales o matemáticos ocurren en el Spectrum Analyzer si violamos la regla del x10 y configuramos una tasa de muestreo de apenas 3 kHz para una portadora de 2 kHz?</strong></p>
+        <textarea placeholder="Explica el fenómeno aquí..."></textarea>
+    </div>
+
+    <div id="Practica3" class="tab-content">
+        <h2>Práctica 3: Análisis Algorítmico de Modulación de Fase (PM)</h2>
+
+        <h3>1. Objetivos</h3>
+        <ul>
+            <li>Programar un script en entorno MATLAB para generar señales moduladas en fase (PM) y computar su representación espectral mediante la Transformada Rápida de Fourier (FFT).</li>
+            <li>Evaluar el efecto de la variación del índice de modulación de fase (<i>k<sub>p</sub></i>) en la distribución de la señal.</li>
+        </ul>
+
+        <h3>3. Introducción Teórica</h3>
+        <p>En la Modulación de Fase (PM), la fase instantánea varía linealmente respecto a la amplitud de la señal del mensaje. Donde <i>k<sub>p</sub></i> representa la sensibilidad de desviación de fase. Si el mensaje es una señal cosenoidal, la desviación máxima de fase corresponde exactamente a: <i>&Delta;&theta; = k<sub>p</sub> A<sub>m</sub></i>.</p>
+
+        <h3>4. Procedimiento Guiado (Código MATLAB)</h3>
+<pre><code>%% SCRIPT DE LABORATORIO: SÍNTESIS Y ESPECTRO DE SEÑAL PM
+clear; clc; close all;
+
+% 1. PARAMETRIZACIÓN DEL ENTORNO
+fs = 8000;          % Frecuencia de muestreo (Hz)
+t = 0:1/fs:0.5;     % Vector de tiempo
+
+% 2. CONFIGURACIÓN DE SEÑALES
+fc = 600;           % Frecuencia de la portadora (Hz)
+fm = 50;            % Frecuencia del mensaje (Hz)
+Am = 1.0;           
+Ac = 1.0;           
+
+% 3. DEFINICIÓN DEL MENSAJE E ÍNDICE DE DESVIACIÓN
+mt = Am*cos(2*pi*fm*t);   
+kp = 1.5;           % Sensibilidad de fase (rad/V) CAMBIAR AQUÍ
+
+% 4. GENERACIÓN DE SEÑAL MODULADA PM
+st = Ac*cos(2*pi*fc*t + kp*mt);
+
+% 5. CÓMPUTO DE LA FFT
+L = length(t);
+NFFT = 2^nextpow2(L);     
+Sf = fft(st, NFFT)/L;
+f = fs/2*linspace(0, 1, NFFT/2+1);
+
+% 6. GRÁFICAS
+figure('Name', 'Modulación de Fase PM');
+subplot(2,1,1);
+plot(t, mt, 'r'); hold on; plot(t, st, 'b');
+title('Señales en el Dominio del Tiempo');
+xlim([0 0.08]); grid on;
+
+subplot(2,1,2);
+stem(f, 2*abs(Sf(1:NFFT/2+1)), 'MarkerFaceColor', 'b');
+title('Espectro de Magnitud PM');
+xlim([fc-3*fm, fc+3*fm]); grid on;
+</code></pre>
+
+        <h3>5. Actividades Autónomas del Alumno</h3>
+        <p><strong>1. Corra el código base con <i>k<sub>p</sub></i> = 1.5. Mida las frecuencias donde aparecen los picos laterales alrededor de 600 Hz.</strong></p>
+        <textarea placeholder="Frecuencias medidas..."></textarea>
+
+        <p><strong>2. Modifique la sensibilidad a <i>k<sub>p</sub></i> = 0.2. Observe el espectro resultante. ¿Cuántas bandas laterales significativas se aprecian ahora?</strong></p>
+        <textarea placeholder="Respuesta bandas significativas..."></textarea>
+
+        <p><strong>3. Incremente el valor a <i>k<sub>p</sub></i> = 4.0. Analice la gráfica temporal y describa matemáticamente cómo cambia el distanciamiento entre crestas.</strong></p>
+        <textarea placeholder="Descripción del comportamiento temporal..."></textarea>
+
+        <h3>6. Cuestionario de Evaluación</h3>
+        <p><strong>¿Cuál es la diferencia exacta en el código de MATLAB si quisiéramos transformar este script PM en uno FM?</strong></p>
+        <textarea placeholder="Escribe tu análisis de código aquí..."></textarea>
+    </div>
+
+    <div style="padding: 0 40px 30px 40px;">
+        <button class="print-btn" onclick="window.print()">Guardar e Imprimir Reporte Completo</button>
+    </div>
+
+</div>
+
+<script>
+    // Lógica para cambiar de pestañas
+    function openTab(evt, tabName) {
+        var i, tabcontent, tabbuttons;
+        
+        // Ocultar todo el contenido de las pestañas
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+            tabcontent[i].classList.remove("active");
+        }
+        
+        // Quitar la clase "active" de todos los botones
+        tabbuttons = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tabbuttons.length; i++) {
+            tabbuttons[i].className = tabbuttons[i].className.replace(" active", "");
+        }
+        
+        // Mostrar la pestaña actual y añadir la clase "active" al botón
+        document.getElementById(tabName).style.display = "block";
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.className += " active";
+    }
+
+    // Lógica para la Calculadora de Índice de Modulación
+    function calcularIndiceM() {
+        var vmax = parseFloat(document.getElementById('calc_vmax').value);
+        var vmin = parseFloat(document.getElementById('calc_vmin').value);
+        var resultText = document.getElementById('resultado_m');
+        
+        if(isNaN(vmax) || isNaN(vmin)) {
+            resultText.style.color = "red";
+            resultText.innerText = "Por favor, ingresa números válidos.";
+            return;
+        }
+        if((vmax + vmin) === 0) {
+            resultText.style.color = "red";
+            resultText.innerText = "La suma de voltajes no puede ser cero.";
+            return;
+        }
+        
+        var m = (vmax - vmin) / (vmax + vmin);
+        var estado = "";
+        
+        if(m > 1) {
+            estado = " (Sobremodulación)";
+            resultText.style.color = "#dc3545"; // Rojo para alerta
+        } else if (m === 1) {
+            estado = " (Modulación al 100%)";
+            resultText.style.color = "#28a745"; // Verde
+        } else if (m >= 0 && m < 1) {
+            estado = " (Modulación Normal)";
+            resultText.style.color = "var(--primary-color)"; // Azul
+        } else {
+            estado = " (Valor Anómalo)";
+            resultText.style.color = "orange";
+        }
+        
+        resultText.innerText = "Índice m = " + m.toFixed(3) + estado;
+    }
+</script>
+
+</body>
+</html>
